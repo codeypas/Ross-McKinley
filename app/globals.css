@@ -41,3 +41,6 @@
 @media(prefers-reduced-motion:reduce){.health-anim *{animation:none!important}.ecg path{stroke-dashoffset:0}}
 @media(max-width:850px){.health-anim{width:170px;flex-basis:170px;margin-right:0}}
 @media(max-width:650px){.health-anim{width:110px;flex-basis:110px;height:110px}.heart-core,.pulse-ring{width:54px;height:54px}.heart-core svg{width:26px;height:26px}.ecg{top:30px;height:50px}.float-icon{font-size:12px}}
+/* centre animation in space right of heading */
+.intro{justify-content:flex-start}.health-anim{margin:0 auto}
+@media(max-width:650px){.health-anim{margin:0 0 0 auto}}
