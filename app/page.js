@@ -2,6 +2,20 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+const TABLE_HEADERS = ['#','Patient','DOB','Phone','Reason','Clinician','Urgency','Status','Slot','Staff instruction'];
+const tableRow = r => [String(r.id), r.patient_name || '-', r.date_of_birth || '-', r.phone || '-', r.reason || '-', r.clinician || '-', r.urgency || '-', r.status,
+  r.suggested_slot_id ? `${r.suggested_slot_id} · ${r.slot_date} ${String(r.slot_time).slice(0,5)}` : '-', r.staff_instruction || '-'];
+
+async function downloadPdf(rows, title) {
+  const { jsPDF } = await import('jspdf');
+  const { default: autoTable } = await import('jspdf-autotable');
+  const doc = new jsPDF({ orientation: 'landscape' });
+  doc.setFontSize(14); doc.text(title, 14, 14);
+  doc.setFontSize(9); doc.text(`Generated ${new Date().toLocaleString('en-GB')} · ${rows.length} record(s)`, 14, 20);
+  autoTable(doc, { startY: 25, head: [TABLE_HEADERS], body: rows.map(tableRow), styles: { fontSize: 8, cellPadding: 2 }, headStyles: { fillColor: [40, 60, 90] } });
+  doc.save(`${title.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().slice(0,10)}.pdf`);
+}
+
 const examples = [
   "Hi, I'm Sarah Collins, DOB 12/06/1972. The nurse asked me to come back for a blood pressure check. Tuesday morning is best for me. Phone 07700 900123.",
   'Hello, Raj Mehta here, born 03/09/1958. I need my flu jab. Could I come in Tuesday morning? Thanks, 07700 900456.',
@@ -102,17 +116,32 @@ export default function Home() {
         </div>}
       </div>
     </section>
-    {requests.length > 0 && <section className="panel" style={{marginTop:24,overflowX:'auto'}}>
-      <div className="section-heading"><div><div className="eyebrow">RECEPTION VIEW</div><h2>All requests</h2></div></div>
-      <table style={{width:'100%',borderCollapse:'collapse',fontSize:14}}>
-        <thead><tr>{['#','Patient','DOB','Phone','Reason','Clinician','Urgency','Status','Slot','Staff instruction'].map(h => <th key={h} style={{textAlign:'left',padding:'8px',borderBottom:'2px solid #ccc'}}>{h}</th>)}</tr></thead>
-        <tbody>{requests.map(r => <tr key={r.id} style={{background: r.urgency === 'Emergency' ? 'rgba(220,38,38,0.08)' : undefined}}>
-          {[r.id, r.patient_name || '—', r.date_of_birth || '—', r.phone || '—', r.reason || '—', r.clinician || '—', r.urgency, r.status,
-            r.suggested_slot_id ? `${r.suggested_slot_id} · ${r.slot_date} ${String(r.slot_time).slice(0,5)}` : '—', r.staff_instruction || '—']
-            .map((v,i) => <td key={i} style={{padding:'8px',borderBottom:'1px solid #e5e5e5',verticalAlign:'top',fontWeight: i===7 ? 600 : 400}}>{v}</td>)}
-        </tr>)}</tbody>
-      </table>
-    </section>}
+    {requests.length > 0 && <ReceptionTable requests={requests} />}
     <footer><span>CAREDESK <i>·</i> INTERNAL CLINIC WORKSPACE</span><span>AI assists. Your team decides.</span></footer>
   </main>;
+}
+
+function ReceptionTable({ requests }) {
+  const [onlyBookings, setOnlyBookings] = useState(false);
+  const today = new Date().toDateString();
+  const todays = requests.filter(r => new Date(r.created_at).toDateString() === today);
+  const rows = onlyBookings ? todays.filter(r => r.status === 'Booked') : todays;
+  const title = onlyBookings ? "Today's bookings" : "Today's appointments";
+  const btn = { padding: '8px 14px', borderRadius: 8, border: '1px solid #999', background: '#fff', cursor: 'pointer', fontWeight: 600 };
+  return <section className="panel" style={{ marginTop: 24, overflowX: 'auto' }}>
+    <div className="section-heading" style={{ flexWrap: 'wrap', gap: 12 }}>
+      <div><h2>{title}</h2></div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button style={btn} onClick={() => setOnlyBookings(v => !v)}>{onlyBookings ? "Show today's appointments" : 'See bookings'}</button>
+        <button style={{ ...btn, background: '#283c5a', color: '#fff', borderColor: '#283c5a' }} disabled={!rows.length} onClick={() => downloadPdf(rows, title)}>Download PDF</button>
+      </div>
+    </div>
+    {rows.length === 0 ? <p style={{ padding: 8 }}>{onlyBookings ? 'No confirmed bookings today yet.' : 'No requests today yet.'}</p> :
+    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+      <thead><tr>{TABLE_HEADERS.map(h => <th key={h} style={{ textAlign: 'left', padding: 8, borderBottom: '2px solid #ccc' }}>{h}</th>)}</tr></thead>
+      <tbody>{rows.map(r => <tr key={r.id} style={{ background: r.urgency === 'Emergency' ? 'rgba(220,38,38,0.08)' : undefined }}>
+        {tableRow(r).map((v, i) => <td key={i} style={{ padding: 8, borderBottom: '1px solid #e5e5e5', verticalAlign: 'top', fontWeight: i === 7 ? 600 : 400 }}>{v}</td>)}
+      </tr>)}</tbody>
+    </table>}
+  </section>;
 }

@@ -2,15 +2,15 @@
 
 Staff-first appointment triage for the practical assessment. The app uses PostgreSQL for requests, clinic slots, and bookings. AI suggestions stay pending until a staff member confirms them. Each submitted message makes one compact `gpt-4o-mini` tool-calling request; the server reads live availability and selects a slot, with no automatic AI retries.
 
-## Run locally
+## Run with Docker
 
-Requirements: Node.js 20+ and a PostgreSQL database.
+Requirements: Docker Desktop with Compose.
 
-1. Create a database (for example `createdb clinic_assistant`) and copy `.env.example` to `.env.local`.
-2. Set `DATABASE_URL` to the PostgreSQL connection string and `OPENAI_API_KEY` to the assessment key. Keep the key in `.env.local` or Vercel's environment settings; never paste it into source code, GitHub, or chat. `OPENAI_MODEL` defaults to `gpt-4o-mini`.
-3. Run `npm install`, then `npm run dev` and open http://localhost:3000.
+1. Copy `.env.example` to `.env`.
+2. Add the assessment key to `OPENAI_API_KEY` in `.env` when you are ready to test AI triage. Keep it in this ignored local file; do not put it in source code or GitHub. `OPENAI_MODEL` defaults to `gpt-4o-mini`.
+3. Run `docker compose up --build -d` and open http://localhost:3000.
 
-Tables and the seven assessment slots are created on the first request. Do not put a real patient key or database password in Git.
+Compose starts the Next.js app and PostgreSQL with a persistent volume. Tables and the seven assessment slots are created on first request. `docker compose logs -f app` shows app logs; `docker compose down` stops the services while preserving database data. The default database password is for local assessment use only.
 
 ## Assessment walkthrough
 
@@ -20,7 +20,7 @@ Confirm inserts a booking and updates the request in one PostgreSQL transaction.
 
 ## Five-message demo
 
-Use a dedicated assessment database. To reset its synthetic demo requests between rehearsals, run `TRUNCATE bookings, requests RESTART IDENTITY;` in that database (the seven slots are retained). Do not run this against a database containing real bookings.
+Use the dedicated Compose database. To reset its synthetic demo requests between rehearsals, run `docker compose exec db psql -U postgres -d clinic_assistant -c 'TRUNCATE bookings, requests RESTART IDENTITY;'` (the seven slots are retained). Do not run this against a database containing real bookings.
 
 1. Click sample **01**, prepare it, and confirm the Tuesday 09:00 Nurse slot.
 2. Click sample **02**, prepare it, and confirm the remaining Nurse slot. It should not offer the booked slot again.
@@ -38,7 +38,7 @@ The process makes one model call per submitted message. Avoid submitting the sam
 4. In **Settings → Environment Variables**, add `DATABASE_URL`, `OPENAI_API_KEY`, and optionally `OPENAI_MODEL` (`gpt-4o-mini`). Add them for Production and Preview as needed.
 5. Deploy. Open the generated URL; the app creates its tables and initial slots the first time it connects.
 
-Never commit `.env.local`. Keep the API key server-side in Vercel environment variables.
+Never commit `.env` or `.env.local`. Keep the API key server-side in Vercel environment variables.
 
 ## Push to GitHub
 
