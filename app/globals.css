@@ -44,3 +44,6 @@
 /* centre animation in space right of heading */
 .intro{justify-content:flex-start}.health-anim{margin:0 auto}
 @media(max-width:650px){.health-anim{margin:0 0 0 auto}}
+/* queue scrolls after ~2 cards */
+.request-list{max-height:520px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#c9d8cd transparent}
+.request-list::-webkit-scrollbar{width:6px}.request-list::-webkit-scrollbar-thumb{background:#c9d8cd;border-radius:6px}
