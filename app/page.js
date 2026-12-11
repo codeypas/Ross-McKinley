@@ -102,6 +102,17 @@ export default function Home() {
         </div>}
       </div>
     </section>
+    {requests.length > 0 && <section className="panel" style={{marginTop:24,overflowX:'auto'}}>
+      <div className="section-heading"><div><div className="eyebrow">RECEPTION VIEW</div><h2>All requests</h2></div></div>
+      <table style={{width:'100%',borderCollapse:'collapse',fontSize:14}}>
+        <thead><tr>{['#','Patient','DOB','Phone','Reason','Clinician','Urgency','Status','Slot','Staff instruction'].map(h => <th key={h} style={{textAlign:'left',padding:'8px',borderBottom:'2px solid #ccc'}}>{h}</th>)}</tr></thead>
+        <tbody>{requests.map(r => <tr key={r.id} style={{background: r.urgency === 'Emergency' ? 'rgba(220,38,38,0.08)' : undefined}}>
+          {[r.id, r.patient_name || '—', r.date_of_birth || '—', r.phone || '—', r.reason || '—', r.clinician || '—', r.urgency, r.status,
+            r.suggested_slot_id ? `${r.suggested_slot_id} · ${r.slot_date} ${String(r.slot_time).slice(0,5)}` : '—', r.staff_instruction || '—']
+            .map((v,i) => <td key={i} style={{padding:'8px',borderBottom:'1px solid #e5e5e5',verticalAlign:'top',fontWeight: i===7 ? 600 : 400}}>{v}</td>)}
+        </tr>)}</tbody>
+      </table>
+    </section>}
     <footer><span>CAREDESK <i>·</i> INTERNAL CLINIC WORKSPACE</span><span>AI assists. Your team decides.</span></footer>
   </main>;
 }
