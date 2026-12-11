@@ -129,7 +129,7 @@ function ReceptionTable({ requests }) {
   const rows = (onlyBookings ? todays.filter(r => r.status === 'Booked') : todays).slice().sort((a, b) => slotKey(a).localeCompare(slotKey(b)));
   const title = onlyBookings ? "Today's bookings" : "Today's appointments";
   const btn = { padding: '8px 14px', borderRadius: 8, border: '1px solid #999', background: '#fff', cursor: 'pointer', fontWeight: 600 };
-  return <section className="panel" style={{ marginTop: 24, overflowX: 'auto' }}>
+  return <section className="panel rtable-panel">
     <div className="section-heading" style={{ flexWrap: 'wrap', gap: 12 }}>
       <div><h2>{title}</h2></div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -138,11 +138,11 @@ function ReceptionTable({ requests }) {
       </div>
     </div>
     {rows.length === 0 ? <p style={{ padding: 8 }}>{onlyBookings ? 'No confirmed bookings today yet.' : 'No requests today yet.'}</p> :
-    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
-      <thead><tr>{TABLE_HEADERS.map(h => <th key={h} style={{ textAlign: 'left', padding: 8, borderBottom: '2px solid #ccc' }}>{h}</th>)}</tr></thead>
-      <tbody>{rows.map(r => <tr key={r.id} style={{ background: r.urgency === 'Emergency' ? 'rgba(220,38,38,0.08)' : undefined }}>
-        {tableRow(r).map((v, i) => <td key={i} style={{ padding: 8, borderBottom: '1px solid #e5e5e5', verticalAlign: 'top', fontWeight: i === 7 ? 600 : 400 }}>{v}</td>)}
+    <div className="rtable-wrap"><table className="rtable">
+      <thead><tr>{TABLE_HEADERS.map(h => <th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{rows.map(r => <tr key={r.id} className={r.urgency === 'Emergency' ? 'row-emergency' : ''}>
+        {tableRow(r).map((v, i) => <td key={i}>{i === 7 ? <span className={`pill pill-${String(v).toLowerCase()}`}>{v}</span> : v}</td>)}
       </tr>)}</tbody>
-    </table>}
+    </table></div>}
   </section>;
 }
