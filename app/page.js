@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 const TABLE_HEADERS = ['#','Patient','DOB','Phone','Reason','Clinician','Urgency','Status','Slot','Staff instruction'];
 const tableRow = r => [String(r.id), r.patient_name || '-', r.date_of_birth || '-', r.phone || '-', r.reason || '-', r.clinician || '-', r.urgency || '-', r.status,
-  r.suggested_slot_id ? `${r.suggested_slot_id} · ${r.slot_date} ${String(r.slot_time).slice(0,5)}` : '-', r.staff_instruction || '-'];
+  r.suggested_slot_id ? `${new Date(`${r.slot_date}T12:00:00`).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} · ${String(r.slot_time).slice(0,5)} (${r.suggested_slot_id})` : '-', r.staff_instruction || '-'];
 
 async function downloadPdf(rows, title) {
   const { jsPDF } = await import('jspdf');
