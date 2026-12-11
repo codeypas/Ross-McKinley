@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-const TABLE_HEADERS = ['#','Patient','DOB','Phone','Reason','Clinician','Urgency','Status','Slot','Staff instruction'];
+const TABLE_HEADERS = ['#','Patient','DOB','Phone','Reason','Clinician','Urgency','Status','Slot','Added by','Decided by','Staff instruction'];
+const fmtTime = t => t ? new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
 const tableRow = r => [String(r.id), r.patient_name || '-', r.date_of_birth || '-', r.phone || '-', r.reason || '-', r.clinician || '-', r.urgency || '-', r.status,
-  r.suggested_slot_id ? `${new Date(`${r.slot_date}T12:00:00`).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} · ${String(r.slot_time).slice(0,5)} (${r.suggested_slot_id})` : '-', r.staff_instruction || '-'];
+  r.suggested_slot_id ? `${new Date(`${r.slot_date}T12:00:00`).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} · ${String(r.slot_time).slice(0,5)} (${r.suggested_slot_id})` : '-', r.added_by || '-', r.decided_by ? `${r.decided_by} · ${fmtTime(r.decided_at)}` : '-', r.staff_instruction || '-'];
 
 async function downloadPdf(rows, title) {
   const { jsPDF } = await import('jspdf');
@@ -33,6 +34,11 @@ export default function Home() {
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [staffName, setStaffName] = useState('');
+  const [nameDraft, setNameDraft] = useState('');
+  const [askName, setAskName] = useState(false);
+  useEffect(() => { let n = ''; try { n = localStorage.getItem('staffName') || ''; } catch {} setStaffName(n); setNameDraft(n); setAskName(!n); }, []);
+  function saveName(e) { e.preventDefault(); const n = nameDraft.trim(); if (!n) return; setStaffName(n); try { localStorage.setItem('staffName', n); } catch {} setAskName(false); }
 
   const refresh = useCallback(async () => {
     try {
@@ -49,7 +55,7 @@ export default function Home() {
   async function submit(e) {
     e.preventDefault(); setError(''); setNotice(''); setLoading(true);
     try {
-      const response = await fetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message }) });
+      const response = await fetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message, staffName }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not process this request.');
       setMessage(''); setNotice(data.status === 'Escalated' ? 'Emergency flagged. Follow the instruction in the request card now.' : 'Request triaged. Review the suggestion before confirming.');
@@ -61,7 +67,7 @@ export default function Home() {
   async function decide(id, decision) {
     setBusyId(id); setError(''); setNotice('');
     try {
-      const response = await fetch(`/api/requests/${id}/decision`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision }) });
+      const response = await fetch(`/api/requests/${id}/decision`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision, staffName }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not update request.');
       setNotice(decision === 'confirm' ? 'Booking confirmed and saved.' : 'Request rejected.');
@@ -75,7 +81,8 @@ export default function Home() {
   const escalatedCount = requests.filter(r => r.status === 'Escalated').length;
 
   return <main className="shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark">+</span> caredesk</a><span className="staff"><span className="online-dot"/> Reception workspace</span></header>
+    {askName && <div className="name-overlay"><form className="name-modal" onSubmit={saveName}><div className="eyebrow">STAFF CHECK-IN</div><h2>Who is using the desk?</h2><p>Your name is recorded on every request you add, confirm or reject.</p><input autoFocus value={nameDraft} onChange={e => setNameDraft(e.target.value)} placeholder="e.g. Bijay (Reception)" maxLength={80}/><button className="primary" type="submit" disabled={!nameDraft.trim()}>Continue</button></form></div>}
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark">+</span> caredesk</a><span className="staff"><span className="online-dot"/> {staffName ? <>Signed in as <strong>{staffName}</strong> <button className="change-name" onClick={() => setAskName(true)}>Change</button></> : 'Reception workspace'}</span></header>
     <section className="intro"><div><div className="eyebrow">APPOINTMENT TRIAGE <span>·</span> STAFF REVIEW</div><h1>Good care starts<br/><em>with a clear first step.</em></h1><p>Paste a patient message. AI prepares a suggestion for your review; nothing is booked until you confirm.</p></div><div className="health-anim" aria-hidden="true">
         <div className="pulse-ring"/><div className="pulse-ring r2"/>
         <div className="heart-core"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/><path d="M5 12h3l1.5-3 2.5 6 1.8-4H19" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
@@ -112,6 +119,7 @@ export default function Home() {
             <h3>{r.patient_name || 'Name not provided'} <small>{r.patient_name && r.date_of_birth ? `· DOB ${r.date_of_birth}` : ''}</small></h3>
             <p className="reason">{r.reason || 'Appointment request'}</p>
             <div className="request-meta"><span>{r.clinician || 'Clinician tbc'}</span><span>{r.phone || 'Phone not provided'}</span></div>
+            <div className="audit-line">Added by {r.added_by || 'unknown'} · {fmtTime(r.created_at)}{r.decided_by ? ` — ${r.status === 'Booked' ? 'Booked' : 'Rejected'} by ${r.decided_by} · ${fmtTime(r.decided_at)}` : ''}</div>
             {r.status === 'Escalated' ? <div className="escalation"><span>!</span><p><strong>Staff action required</strong>{r.staff_instruction || 'Contact the patient promptly and follow clinic escalation protocol.'}</p></div> : r.status === 'Pending' ? <>
               <div className="suggestion"><span className="suggestion-icon">✳</span><div><span className="suggestion-label">SUGGESTED APPOINTMENT</span><strong>{r.slot_date ? `${new Date(`${r.slot_date}T12:00:00`).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} · ${String(r.slot_time).slice(0,5)}` : 'No suitable slot available'}</strong><small>{r.slot_clinician || r.clinician || ''} {r.suggested_slot_id ? `· ${r.suggested_slot_id}` : '· Staff follow-up needed'}</small></div></div>
               {r.staff_instruction && <div className="followup"><span>↳</span>{r.staff_instruction}</div>}

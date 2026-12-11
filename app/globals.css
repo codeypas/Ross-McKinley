@@ -52,3 +52,13 @@
 .queue{display:flex;flex-direction:column;min-height:0}
 .request-list{flex:1 1 auto;max-height:none;min-height:300px;contain:size;overflow-y:auto}
 @media(max-width:850px){.request-list{min-height:460px}}
+
+/* staff name check-in */
+.name-overlay{position:fixed;inset:0;background:rgba(20,35,28,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.name-modal{background:#fff;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.name-modal h2{font:700 20px Manrope,sans-serif;margin:0}.name-modal p{margin:0;color:#6f7b74;font-size:13px}
+.name-modal input{padding:11px 12px;border:1px solid #d8e2da;border-radius:8px;font-size:14px;outline:none}.name-modal input:focus{border-color:#89ad94;box-shadow:0 0 0 3px #edf5ef}
+.name-modal .primary{height:40px;font-size:13px}
+.change-name{border:1px solid #d8e2da;background:#fff;border-radius:6px;font-size:11px;padding:3px 8px;margin-left:6px;color:#4b6a57}
+.staff strong{color:#2f4a3b}
+.audit-line{margin-top:6px;font-size:11px;color:#8a958e}

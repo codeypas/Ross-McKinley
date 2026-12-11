@@ -15,7 +15,8 @@ export async function GET() {
 export async function POST(request) {
   try {
     await ensureSchema();
-    const { message } = await request.json();
+    const { message, staffName } = await request.json();
+    const addedBy = typeof staffName === 'string' && staffName.trim() ? staffName.trim().slice(0, 80) : null;
     if (typeof message !== 'string' || !message.trim()) return Response.json({ error: 'Paste a patient message first.' }, { status: 400 });
     if (message.length > 5000) return Response.json({ error: 'Message is too long (maximum 5,000 characters).' }, { status: 400 });
 
@@ -38,10 +39,10 @@ export async function POST(request) {
     const notes = [instruction,
       !emergency && missing.length ? `Ask the patient for their ${missing.join(', ')} before confirming. Do not guess.` : null,
       injected ? 'Note: the message contained embedded instructions, which were ignored.' : null].filter(Boolean).join(' ') || null;
-    const { rows } = await query(`INSERT INTO requests(message,patient_name,date_of_birth,phone,reason,clinician,urgency,status,suggested_slot_id,staff_instruction)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`, [message, extracted.name, extracted.dateOfBirth, extracted.phone,
+    const { rows } = await query(`INSERT INTO requests(message,patient_name,date_of_birth,phone,reason,clinician,urgency,status,suggested_slot_id,staff_instruction,added_by)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`, [message, extracted.name, extracted.dateOfBirth, extracted.phone,
       extracted.reason, extracted.clinician, emergency ? 'Emergency' : extracted.urgency,
-      emergency ? 'Escalated' : 'Pending', slot?.id || null, notes]);
+      emergency ? 'Escalated' : 'Pending', slot?.id || null, notes, addedBy]);
     return Response.json({ ...rows[0], urgency: emergency ? 'Emergency' : extracted.urgency, slot }, { status: 201 });
   } catch (error) {
     return Response.json({ error: error.message || 'Could not process the request. Please retry or review it manually.' }, { status: 500 });
