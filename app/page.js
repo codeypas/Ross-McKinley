@@ -76,7 +76,12 @@ export default function Home() {
 
   return <main className="shell">
     <header className="topbar"><a className="brand" href="#"><span className="brand-mark">+</span> caredesk</a><span className="staff"><span className="online-dot"/> Reception workspace</span></header>
-    <section className="intro"><div><div className="eyebrow">APPOINTMENT TRIAGE <span>·</span> STAFF REVIEW</div><h1>Good care starts<br/><em>with a clear first step.</em></h1><p>Paste a patient message. AI prepares a suggestion for your review; nothing is booked until you confirm.</p></div><div className="intro-graphic" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orb-core">✳</div><div className="orbit-dot dot-one"/><div className="orbit-dot dot-two"/></div></section>
+    <section className="intro"><div><div className="eyebrow">APPOINTMENT TRIAGE <span>·</span> STAFF REVIEW</div><h1>Good care starts<br/><em>with a clear first step.</em></h1><p>Paste a patient message. AI prepares a suggestion for your review; nothing is booked until you confirm.</p></div><div className="health-anim" aria-hidden="true">
+        <div className="pulse-ring"/><div className="pulse-ring r2"/>
+        <div className="heart-core"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/><path d="M5 12h3l1.5-3 2.5 6 1.8-4H19" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
+        <svg className="ecg" viewBox="0 0 240 60" preserveAspectRatio="none"><path d="M0 30 H60 L70 30 L78 12 L88 50 L96 22 L104 30 H150 L160 30 L168 8 L178 52 L186 24 L194 30 H240"/></svg>
+        <span className="float-icon i1">✚</span><span className="float-icon i2">💊</span><span className="float-icon i3">🩺</span>
+      </div></section>
 
     <section className="stats" aria-label="Request summary">
       <div className="stat"><span className="stat-icon lavender">◷</span><div><strong>{pendingCount}</strong><span>Needs review</span></div></div>

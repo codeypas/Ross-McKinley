@@ -24,3 +24,20 @@
 .pill-booked{background:#e6f3ea;color:#2f7a4a}.pill-pending{background:#fff4e3;color:#a86b1f}.pill-escalated{background:#ffe9e3;color:#b8432c}.pill-rejected{background:#eef0ef;color:#7d8782}
 @media(max-width:850px){.workspace{grid-template-columns:1fr}}
 @media(max-width:650px){.rtable-panel{padding:18px 14px}.rtable-panel .section-heading>div:last-child{width:100%}.rtable-panel button{flex:1}}
+
+/* health animation */
+.health-anim{position:relative;width:240px;height:150px;flex:0 0 240px;margin-right:20px;display:grid;place-items:center}
+.heart-core{position:relative;z-index:2;width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#d9584a;box-shadow:0 8px 24px rgba(217,88,74,.22);animation:beat 1.2s ease-in-out infinite}
+.pulse-ring{position:absolute;width:72px;height:72px;border-radius:50%;border:2px solid rgba(217,88,74,.35);animation:ring 2.4s ease-out infinite}
+.pulse-ring.r2{animation-delay:1.2s}
+.ecg{position:absolute;left:0;right:0;top:45px;width:100%;height:60px;z-index:1}
+.ecg path{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:trace 2.4s linear infinite;opacity:.75}
+.float-icon{position:absolute;font-size:16px;opacity:.85;animation:floaty 4s ease-in-out infinite}
+.float-icon.i1{top:6px;left:28px;color:var(--green);font-size:18px}.float-icon.i2{bottom:8px;left:46px;animation-delay:1.3s}.float-icon.i3{top:10px;right:24px;animation-delay:2.4s}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.98)}45%{transform:scale(1.07)}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+@keyframes trace{0%{stroke-dashoffset:420}70%{stroke-dashoffset:0;opacity:.75}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.health-anim *{animation:none!important}.ecg path{stroke-dashoffset:0}}
+@media(max-width:850px){.health-anim{width:170px;flex-basis:170px;margin-right:0}}
+@media(max-width:650px){.health-anim{width:110px;flex-basis:110px;height:110px}.heart-core,.pulse-ring{width:54px;height:54px}.heart-core svg{width:26px;height:26px}.ecg{top:30px;height:50px}.float-icon{font-size:12px}}
