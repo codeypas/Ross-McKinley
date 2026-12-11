@@ -33,10 +33,15 @@ export async function POST(request) {
         ? 'Please ask the patient what the previous appointment was for and which clinician they need. Do not guess missing details.'
         : !slot ? 'No suitable slot is available. Please contact the patient or arrange staff follow-up.'
           : slot.preferenceNote || null;
+    const missing = [!extracted.name && 'name', !extracted.dateOfBirth && 'date of birth', !extracted.phone && 'phone number'].filter(Boolean);
+    const injected = modelMessage !== message.trim();
+    const notes = [instruction,
+      !emergency && missing.length ? `Ask the patient for their ${missing.join(', ')} before confirming. Do not guess.` : null,
+      injected ? 'Note: the message contained embedded instructions, which were ignored.' : null].filter(Boolean).join(' ') || null;
     const { rows } = await query(`INSERT INTO requests(message,patient_name,date_of_birth,phone,reason,clinician,urgency,status,suggested_slot_id,staff_instruction)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`, [message, extracted.name, extracted.dateOfBirth, extracted.phone,
       extracted.reason, extracted.clinician, emergency ? 'Emergency' : extracted.urgency,
-      emergency ? 'Escalated' : 'Pending', slot?.id || null, instruction]);
+      emergency ? 'Escalated' : 'Pending', slot?.id || null, notes]);
     return Response.json({ ...rows[0], urgency: emergency ? 'Emergency' : extracted.urgency, slot }, { status: 201 });
   } catch (error) {
     return Response.json({ error: error.message || 'Could not process the request. Please retry or review it manually.' }, { status: 500 });
