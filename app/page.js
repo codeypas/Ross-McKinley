@@ -125,7 +125,8 @@ function ReceptionTable({ requests }) {
   const [onlyBookings, setOnlyBookings] = useState(false);
   const today = new Date().toDateString();
   const todays = requests.filter(r => new Date(r.created_at).toDateString() === today);
-  const rows = onlyBookings ? todays.filter(r => r.status === 'Booked') : todays;
+  const slotKey = r => r.suggested_slot_id && r.slot_date ? `${r.slot_date} ${String(r.slot_time).slice(0,5)}` : '9999';
+  const rows = (onlyBookings ? todays.filter(r => r.status === 'Booked') : todays).slice().sort((a, b) => slotKey(a).localeCompare(slotKey(b)));
   const title = onlyBookings ? "Today's bookings" : "Today's appointments";
   const btn = { padding: '8px 14px', borderRadius: 8, border: '1px solid #999', background: '#fff', cursor: 'pointer', fontWeight: 600 };
   return <section className="panel" style={{ marginTop: 24, overflowX: 'auto' }}>
