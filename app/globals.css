@@ -47,3 +47,8 @@
 /* queue scrolls after ~2 cards */
 .request-list{max-height:520px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#c9d8cd transparent}
 .request-list::-webkit-scrollbar{width:6px}.request-list::-webkit-scrollbar-thumb{background:#c9d8cd;border-radius:6px}
+/* equal-height panels: queue matches compose height, list scrolls inside */
+.workspace{align-items:stretch}
+.queue{display:flex;flex-direction:column;min-height:0}
+.request-list{flex:1 1 auto;max-height:none;min-height:300px;contain:size;overflow-y:auto}
+@media(max-width:850px){.request-list{min-height:460px}}
