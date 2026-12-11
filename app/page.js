@@ -95,6 +95,7 @@ export default function Home() {
             <div className="request-meta"><span>{r.clinician || 'Clinician tbc'}</span><span>{r.phone || 'Phone not provided'}</span></div>
             {r.status === 'Escalated' ? <div className="escalation"><span>!</span><p><strong>Staff action required</strong>{r.staff_instruction || 'Contact the patient promptly and follow clinic escalation protocol.'}</p></div> : r.status === 'Pending' ? <>
               <div className="suggestion"><span className="suggestion-icon">✳</span><div><span className="suggestion-label">SUGGESTED APPOINTMENT</span><strong>{r.slot_date ? `${new Date(`${r.slot_date}T12:00:00`).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} · ${String(r.slot_time).slice(0,5)}` : 'No suitable slot available'}</strong><small>{r.slot_clinician || r.clinician || ''} {r.suggested_slot_id ? `· ${r.suggested_slot_id}` : '· Staff follow-up needed'}</small></div></div>
+              {r.staff_instruction && <div className="followup"><span>↳</span>{r.staff_instruction}</div>}
               <div className="actions"><button className="reject" disabled={busyId === r.id} onClick={() => decide(r.id, 'reject')}>Reject</button><button className="confirm" disabled={busyId === r.id || !r.suggested_slot_id} onClick={() => decide(r.id, 'confirm')}>{busyId === r.id ? 'Saving…' : 'Confirm booking'} <span>→</span></button></div>
             </> : <div className="booked-note">✓ {r.status === 'Booked' ? 'Appointment booked and slot reserved.' : 'Request rejected by staff.'}</div>}
           </article>)}
